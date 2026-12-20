@@ -14,7 +14,7 @@ impl<T> List<T> {
     }
 }
 
-impl<T> Queue for List<T> {
+impl<T: Send> Queue for List<T> {
     type Item = T;
 
     #[inline(always)]
@@ -49,7 +49,7 @@ impl<T> Queue for List<T> {
     }
 }
 
-impl<T> FlavorImpl for List<T> {
+impl<T: Send> FlavorImpl for List<T> {
     const IS_BOUNDED: bool = false;
 
     #[inline(always)]
@@ -69,14 +69,14 @@ impl<T> FlavorImpl for List<T> {
     }
 }
 
-impl<T> FlavorNew for List<T> {
+impl<T: Send> FlavorNew for List<T> {
     #[inline]
     fn new() -> Self {
         List::new()
     }
 }
 
-impl<T> FlavorSelect for List<T> {
+impl<T: Send> FlavorSelect for List<T> {
     #[inline]
     fn try_select(&self, final_check: bool) -> Option<Token> {
         if final_check && self.0.is_empty() {
@@ -91,6 +91,6 @@ impl<T> FlavorSelect for List<T> {
     }
 }
 
-impl<T> FlavorUnbounded for List<T> {}
-impl<T> FlavorMP for List<T> {}
-impl<T> FlavorMC for List<T> {}
+impl<T: Send> FlavorUnbounded for List<T> {}
+impl<T: Send> FlavorMP for List<T> {}
+impl<T: Send> FlavorMC for List<T> {}

@@ -20,7 +20,7 @@ pub struct OneMpsc<T> {
 unsafe impl<T: Send> Sync for OneMpsc<T> {}
 unsafe impl<T: Send> Send for OneMpsc<T> {}
 
-impl<T> Queue for OneMpsc<T> {
+impl<T: Send> Queue for OneMpsc<T> {
     type Item = T;
 
     #[inline(always)]
@@ -197,7 +197,7 @@ impl<T> Drop for OneMpsc<T> {
     }
 }
 
-impl<T> FlavorImpl for OneMpsc<T> {
+impl<T: Send> FlavorImpl for OneMpsc<T> {
     const IS_BOUNDED: bool = true;
 
     #[inline(always)]
@@ -243,9 +243,9 @@ impl<T> FlavorNew for OneMpsc<T> {
     }
 }
 
-impl<T> FlavorMP for OneMpsc<T> {}
+impl<T: Send> FlavorMP for OneMpsc<T> {}
 
-impl<T> FlavorSelect for OneMpsc<T> {
+impl<T: Send> FlavorSelect for OneMpsc<T> {
     #[inline]
     fn try_select(&self, final_check: bool) -> Option<Token> {
         if let Some((index, head)) =

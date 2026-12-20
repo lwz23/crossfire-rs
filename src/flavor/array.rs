@@ -16,7 +16,7 @@ impl<T> Array<T> {
     }
 }
 
-impl<T> Queue for Array<T> {
+impl<T: Send> Queue for Array<T> {
     type Item = T;
 
     #[inline(always)]
@@ -55,7 +55,7 @@ impl<T> Queue for Array<T> {
     }
 }
 
-impl<T> FlavorImpl for Array<T> {
+impl<T: Send> FlavorImpl for Array<T> {
     const IS_BOUNDED: bool = true;
 
     #[inline(always)]
@@ -104,7 +104,7 @@ impl<T> FlavorImpl for Array<T> {
     }
 }
 
-impl<T> FlavorSelect for Array<T> {
+impl<T: Send> FlavorSelect for Array<T> {
     #[inline]
     fn try_select(&self, final_check: bool) -> Option<Token> {
         self.0.start_read(final_check)
@@ -116,12 +116,12 @@ impl<T> FlavorSelect for Array<T> {
     }
 }
 
-impl<T> FlavorBounded for Array<T> {
+impl<T: Send> FlavorBounded for Array<T> {
     #[inline(always)]
     fn new_with_bound(size: usize) -> Self {
         Self::new(size)
     }
 }
 
-impl<T> FlavorMP for Array<T> {}
-impl<T> FlavorMC for Array<T> {}
+impl<T: Send> FlavorMP for Array<T> {}
+impl<T: Send> FlavorMC for Array<T> {}

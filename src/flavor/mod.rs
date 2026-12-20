@@ -54,7 +54,7 @@ pub(crate) trait ChannelSharedSelect: Send {
 // The queue trait should be public because AsyncStream, AsyncRx ... all use it's associate type `Item`
 /// Trait for lockless queue, it's safe to use if you don't want the channel mechanisms
 pub trait Queue {
-    type Item;
+    type Item: Send;
 
     fn pop(&self) -> Option<Self::Item>;
 
@@ -240,7 +240,12 @@ pub struct FlavorWrap<F, S, R> {
 }
 
 /// break evaluation overflow of F
-unsafe impl<F, S, R> Send for FlavorWrap<F, S, R> {}
+unsafe impl<F, S, R> Send for FlavorWrap<F, S, R>
+where
+    F: FlavorImpl,
+    F::Item: Send,
+{
+}
 
 impl<F, S, R> FlavorWrap<F, S, R>
 where
@@ -267,6 +272,7 @@ where
     F: FlavorImpl + FlavorUnbounded,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
 }
 
@@ -275,6 +281,7 @@ where
     F: FlavorImpl + FlavorNew,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
     #[inline(always)]
     fn new() -> Self {
@@ -287,6 +294,7 @@ where
     F: FlavorImpl + FlavorBounded,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
     #[inline(always)]
     fn new_with_bound(size: usize) -> Self {
@@ -299,6 +307,7 @@ where
     F: FlavorImpl + 'static,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
     type Send = S;
     type Recv = R;
@@ -322,12 +331,14 @@ impl<F, R> FlavorMP for FlavorWrap<F, RegistryDummy, R>
 where
     F: FlavorImpl + FlavorMP,
     R: RegistryRecv,
+    F::Item: Send,
 {
 }
 impl<F, R> FlavorMP for FlavorWrap<F, RegistryMulti, R>
 where
     F: FlavorImpl + FlavorMP,
     R: RegistryRecv,
+    F::Item: Send,
 {
 }
 
@@ -344,6 +355,7 @@ where
     F: FlavorImpl,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
     type Item = F::Item;
     queue_dispatch!(wrap_new_type);
@@ -354,6 +366,7 @@ where
     F: FlavorImpl,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
     const IS_BOUNDED: bool = F::IS_BOUNDED;
 
@@ -365,6 +378,7 @@ where
     F: FlavorImpl + FlavorSelect,
     S: RegistrySend,
     R: RegistryRecv,
+    F::Item: Send,
 {
     flavor_select_dispatch!(wrap_new_type);
 }

@@ -144,7 +144,7 @@ where
 #[inline(always)]
 pub fn build<F, S, R>(flavor: F) -> (S, R)
 where
-    F: Flavor,
+    F: Flavor + Send,
     S: SenderType<Flavor = F> + NotCloneable,
     R: ReceiverType<Flavor = F> + NotCloneable,
 {
@@ -155,7 +155,7 @@ where
 #[inline]
 fn unbounded_new<T, R>() -> (Tx<List<T>>, R)
 where
-    T: 'static,
+    T: 'static + Send,
     R: ReceiverType<Flavor = List<T>> + NotCloneable,
 {
     build::<List<T>, Tx<List<T>>, R>(List::<T>::from_inner(crate::flavor::List::<T>::new()))
@@ -164,7 +164,7 @@ where
 #[inline]
 pub fn unbounded_blocking<T>() -> (Tx<List<T>>, Rx<List<T>>)
 where
-    T: 'static,
+    T: 'static + Send,
 {
     unbounded_new()
 }
